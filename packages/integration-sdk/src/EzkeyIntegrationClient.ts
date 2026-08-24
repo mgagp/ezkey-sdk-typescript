@@ -42,28 +42,38 @@ function integration401Hint(body: string): string {
   );
 }
 
-function extractErrorMessage(body: string): string {
+const EZKEY_PROBLEM_TYPE_PREFIX = 'https://ezkey.io/problems/';
+
+/**
+ * Origin Integration API Problem Details only. Cloudflare 1020 / other edge bodies are not
+ * this contract — do not surface their {@code detail} as an Integration API message.
+ */
+function extractOriginProblemDetail(body: string): string | null {
   if (!body || !body.trim()) {
-    return 'No details provided.';
+    return null;
   }
   try {
     const obj = JSON.parse(body) as Record<string, unknown>;
+    const type = obj.type;
+    if (typeof type !== 'string' || !type.startsWith(EZKEY_PROBLEM_TYPE_PREFIX)) {
+      return null;
+    }
     const detail = obj.detail;
     if (typeof detail === 'string' && detail.trim()) {
-      return detail;
+      return detail.trim();
     }
     const title = obj.title;
     if (typeof title === 'string' && title.trim()) {
-      return title;
-    }
-    const message = obj.message;
-    if (typeof message === 'string' && message.trim()) {
-      return message;
+      return title.trim();
     }
   } catch {
     /* not JSON */
   }
-  return body.length > 200 ? `${body.substring(0, 200)}...` : body;
+  return null;
+}
+
+function extractErrorMessage(body: string): string {
+  return extractOriginProblemDetail(body) ?? 'No details provided.';
 }
 
 /** @internal */
@@ -320,8 +330,13 @@ export class EzkeyIntegrationClient {
       switch (res.status) {
         case 401:
           return `Authentication failed (401). ${integration401Hint(text)}`;
-        case 403:
-          return `Access denied (403). Enrollment may not belong to this integration. ${extractErrorMessage(text)}`;
+        case 403: {
+          const origin = extractOriginProblemDetail(text);
+          if (origin) {
+            return `Access denied (403). Enrollment may not belong to this integration. ${origin}`;
+          }
+          return 'Access denied (403). The request did not reach the Integration API or was rejected at the edge.';
+        }
         case 404:
           return `Resource not found (404). Check auth attempt ID and base URL. ${extractErrorMessage(text)}`;
         case 400:

@@ -63,6 +63,12 @@ This downloads the live OpenAPI JSON into:
 
 - `openapi/integration-api.json`
 
+The stored spec is **host-neutral**: top-level `servers` is stripped after download. Springdoc still emits a request-host server on `/api-docs`; deployment hosts belong in `EZKEY_BASE_URL` / client config, not this file. After a local `clean-start`, prefer:
+
+```bash
+EZKEY_INTEGRATION_API_DOCS_URL=http://localhost:7080/api-docs npm run update:spec
+```
+
 ### Generate TypeScript types
 
 ```bash

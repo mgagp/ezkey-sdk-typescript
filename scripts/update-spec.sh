@@ -47,8 +47,9 @@ download_spec() {
 
 validate_and_format_spec() {
   if ! command -v jq > /dev/null 2>&1; then
-    print_warning "jq not found. JSON validation and formatting skipped."
-    return 0
+    print_error "jq is required to normalize the Integration API spec (strip servers)"
+    restore_backup
+    exit 1
   fi
 
   if ! jq empty "$SPEC_FILE" > /dev/null 2>&1; then
@@ -57,9 +58,13 @@ validate_and_format_spec() {
     exit 1
   fi
 
-  jq . "$SPEC_FILE" > "$SPEC_FILE.tmp"
+  # Host-neutral canonical spec: Springdoc still emits a request-host server.
+  # Deployment hosts belong in EZKEY_BASE_URL / client config, not this file.
+  jq 'del(.servers)' "$SPEC_FILE" | tr -d '\r' > "$SPEC_FILE.tmp"
   mv "$SPEC_FILE.tmp" "$SPEC_FILE"
-  print_success "Validated and formatted integration-api.json"
+  jq . "$SPEC_FILE" | tr -d '\r' > "$SPEC_FILE.tmp"
+  mv "$SPEC_FILE.tmp" "$SPEC_FILE"
+  print_success "Validated, formatted, and stripped top-level servers"
 }
 
 restore_backup() {

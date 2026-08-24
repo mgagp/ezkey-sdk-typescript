@@ -24,26 +24,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth-attempts/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel authentication attempt
-         * @description Marks a pending or read authentication attempt as expired (cancelled).
-         */
-        post: operations["cancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth-attempts/{id}/wait": {
         parameters: {
             query?: never;
@@ -58,6 +38,26 @@ export interface paths {
         get: operations["waitForResponse"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth-attempts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel authentication attempt
+         * @description Marks a pending or read authentication attempt as expired (cancelled).
+         */
+        post: operations["cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -157,6 +157,33 @@ export interface components {
              * @example false
              */
             demoMitmSignatureEnabled?: boolean;
+            /**
+             * Format: int32
+             * @description Integration ID resolved via enrollment (admin enrichment)
+             * @example 3
+             */
+            integrationId?: number;
+            /**
+             * @description Integration display name (admin list enrichment)
+             * @example Web Portal
+             */
+            integrationName?: string;
+            /**
+             * @description Enrollment display name (admin list enrichment)
+             * @example Alice Device
+             */
+            enrollmentName?: string;
+            /**
+             * Format: int32
+             * @description Tenant ID (admin list enrichment)
+             * @example 2
+             */
+            tenantId?: number;
+            /**
+             * @description Tenant display name (admin list enrichment)
+             * @example Acme Corp
+             */
+            tenantName?: string;
         };
         /** @description Response from the wait endpoint after waiting for device authentication */
         AuthAttemptWaitResponseDto: {
@@ -260,6 +287,64 @@ export interface operations {
             };
         };
     };
+    waitForResponse: {
+        parameters: {
+            query?: {
+                /** @description Maximum wait duration in seconds */
+                timeout?: string;
+                /** @description Polling interval in seconds */
+                polling?: string;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Auth attempt ID to wait for
+                 * @example 42
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response received (or timeout reached with status still pending) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuthAttemptWaitResponseDto"];
+                };
+            };
+            /** @description Auth attempt not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuthAttemptWaitResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuthAttemptWaitResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuthAttemptWaitResponseDto"];
+                };
+            };
+        };
+    };
     cancel: {
         parameters: {
             query?: never;
@@ -318,64 +403,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AuthAttemptDto"];
-                };
-            };
-        };
-    };
-    waitForResponse: {
-        parameters: {
-            query?: {
-                /** @description Maximum wait duration in seconds */
-                timeout?: string;
-                /** @description Polling interval in seconds */
-                polling?: string;
-            };
-            header?: never;
-            path: {
-                /**
-                 * @description Auth attempt ID to wait for
-                 * @example 42
-                 */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Response received (or timeout reached with status still pending) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AuthAttemptWaitResponseDto"];
-                };
-            };
-            /** @description Auth attempt not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AuthAttemptWaitResponseDto"];
-                };
-            };
-            /** @description Rate limit exceeded */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AuthAttemptWaitResponseDto"];
-                };
-            };
-            /** @description Internal server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AuthAttemptWaitResponseDto"];
                 };
             };
         };
