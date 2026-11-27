@@ -1,5 +1,7 @@
 # `ezkey-integration-sdk`
 
+> **No longer maintained.** The SDK now lives in the Ezkey monorepo: [ezkey-sdk/javascript](https://github.com/mgagp/ezkey/tree/main/ezkey-sdk/javascript). This package was never published to npm.
+
 Minimal TypeScript client for the **Ezkey Integration API** (machine-to-machine, HTTP Basic with integration key + secret).
 
 This package is published from [`ezkey-sdk-typescript`](../..) alongside a runnable demo application.

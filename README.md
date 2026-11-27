@@ -1,5 +1,7 @@
 # Ezkey TypeScript SDK Workspace
 
+> **This repository is no longer maintained.** The Ezkey TypeScript/JavaScript SDK now lives in the Ezkey monorepo: [ezkey-sdk/javascript](https://github.com/mgagp/ezkey/tree/main/ezkey-sdk/javascript) (package `ezkey-javascript-sdk`). This repository is not kept in sync with it. The `ezkey-integration-sdk` 1.0.0 package was never published to npm, and the Acme/EXP1 demo described below is historical.
+
 `ezkey-sdk-typescript` is the TypeScript backend integration workspace for Ezkey.
 
 It contains:
